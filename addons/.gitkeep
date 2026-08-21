@@ -1,0 +1,4 @@
+# 本地占位
+
+微信插件通过 `scripts/setup_wechat_addon.sh` 安装到 `addons/godot_mini_game/`。
+该目录已 gitignore，此文件仅保留 `addons/` 文件夹存在。

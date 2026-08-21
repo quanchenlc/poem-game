@@ -1,0 +1,73 @@
+name: Deploy H5 to GitHub Pages
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+  workflow_dispatch:
+
+env:
+  GODOT_VERSION: "4.6.1"
+  PROJECT_PATH: "."
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  export-web:
+    name: Web Export
+    runs-on: ubuntu-24.04
+    container:
+      image: barichello/godot-ci:4.6.1
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Godot export templates
+        run: |
+          mkdir -v -p ~/.local/share/godot/export_templates/
+          mkdir -v -p ~/.config/
+          if [ -d /root/.config/godot ]; then
+            mv /root/.config/godot ~/.config/godot
+          fi
+          TEMPLATE_SRC="/root/.local/share/godot/export_templates/${GODOT_VERSION}.stable"
+          TEMPLATE_DST="$HOME/.local/share/godot/export_templates/${GODOT_VERSION}.stable"
+          if [ -d "$TEMPLATE_SRC" ]; then
+            mv "$TEMPLATE_SRC" "$TEMPLATE_DST"
+          elif [ ! -d "$TEMPLATE_DST" ]; then
+            echo "Export templates not found at $TEMPLATE_SRC"
+            ls -la /root/.local/share/godot/export_templates/ || true
+            exit 1
+          fi
+
+      - name: Export Web (H5)
+        run: |
+          mkdir -v -p build/web
+          EXPORT_DIR="$(readlink -f build)"
+          cd "$PROJECT_PATH"
+          godot --headless --verbose --export-release "Web" "$EXPORT_DIR/web/index.html"
+          # GitHub Pages: skip Jekyll processing of underscored files
+          touch "$EXPORT_DIR/web/.nojekyll"
+
+      - name: Upload web artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: web-build
+          path: build/web
+          if-no-files-found: error
+
+      - name: Deploy to GitHub Pages
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        uses: JamesIves/github-pages-deploy-action@v4
+        with:
+          branch: gh-pages
+          folder: build/web
+          single-commit: true
+          clean: true

@@ -1,0 +1,26 @@
+# Godot 4
+.godot/
+*.translation
+
+# Exports
+build/
+export/
+dist/
+wechat_export/
+minigame_export/
+
+# WeChat mini-game addon (installed locally via scripts/setup_wechat_addon.sh)
+addons/godot_mini_game/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+*.swp
+*~
+.vscode/
+.idea/
+
+# Local secrets
+project.private.config.json
+*.local
+.env
