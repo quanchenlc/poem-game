@@ -1,13 +1,20 @@
 # 古诗启蒙（poem-game）
 
-基于 **Godot 4.6.1** 的儿童古诗启蒙小游戏框架。本阶段只提供：
+基于 **Godot 4.6.1** 的儿童古诗启蒙小游戏。当前提供：
 
-- 可运行的中文 UI 壳（主菜单 → 诗单 → 玩法占位）
+- **木板拼诗**：先贤诗句做成土黄木板，打乱后按正确顺序装进凹槽
+- 浅蓝天空 + 程序绘制松树（**无需手绘贴图**）
 - 可扩展的古诗 JSON 内容层
 - **H5** 经 GitHub Actions 发布到 **GitHub Pages**
 - **微信小游戏**导出通路（本地插件 + 文档，不提交引擎二进制）
 
-具体玩法（填空、排序、听读等）尚未实现，占位场景预留了 `GameplayRoot` 挂接点。
+## 怎么玩
+
+1. 选择一首诗（只显示题目与作者，不剧透全文）
+2. 下方托盘里是打乱的木板句子
+3. 依次点木板，装进带编号的凹槽
+4. 装满后自动检查；顺序对了会撒木屑粒子并记下进度
+5. 点错可点槽内木板拿回托盘，或点「重新打乱」
 
 ## 环境要求
 
@@ -34,10 +41,13 @@
 ├── export_presets.cfg          # Web 预设名 "Web"
 ├── content/poems/              # 古诗 JSON + index.json
 ├── scenes/                     # boot / main_menu / poem_list / game_placeholder
+├── scenes/gameplay/            # line_order_game 木板排序
 ├── scripts/
 │   ├── autoload/               # Platform、GameState
 │   ├── data/poem_repository.gd
-│   ├── ui/
+│   ├── gameplay/               # BoardPiece、LineOrderGame
+│   ├── theme/palette.gd        # 浅蓝 / 土黄主题色
+│   ├── ui/                     # 含 pine_backdrop 程序松树
 │   └── setup_wechat_addon.sh
 ├── docs/WECHAT.md
 └── .github/workflows/deploy-pages.yml
@@ -99,9 +109,9 @@ chmod +x scripts/setup_wechat_addon.sh
 
 在 Godot 中启用插件 → Mini Game Export Dock 填写 AppID → 导出 → 用微信开发者工具导入。
 
-## 后续玩法接入建议
+## 玩法扩展
 
-在 `scenes/game_placeholder.tscn` 的 `%GameplayRoot` 下挂接玩法场景；数据继续从 `PoemRepository.get_poem(id)` 读取 `lines`，避免改内容格式。
+排序玩法在 `scenes/gameplay/line_order_game.tscn`。若要加听读 / 填空，可继续往 `GameplayRoot` 挂新场景，数据仍读 `PoemRepository` 的 `lines`。
 
 ## 许可
 
