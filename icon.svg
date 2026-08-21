@@ -1,4 +1,14 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
-  <rect width="128" height="128" rx="16" fill="#2f5d50"/>
-  <text x="64" y="78" text-anchor="middle" font-size="56" font-family="serif" fill="#f4efe6">×</text>
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#B8D9E8"/>
+      <stop offset="100%" stop-color="#E8F2F6"/>
+    </linearGradient>
+  </defs>
+  <rect width="128" height="128" rx="16" fill="url(#sky)"/>
+  <rect x="0" y="96" width="128" height="32" fill="#C4A46A"/>
+  <polygon points="64,28 90,70 38,70" fill="#3D6B54"/>
+  <polygon points="64,44 84,78 44,78" fill="#3D6B54"/>
+  <rect x="58" y="78" width="12" height="20" fill="#6B4F32"/>
+  <rect x="24" y="88" width="80" height="18" rx="3" fill="#D2B48C" stroke="#8B6914" stroke-width="2"/>
 </svg>

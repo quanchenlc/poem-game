@@ -1,0 +1,89 @@
+[gd_scene load_steps=2 format=3 uid="uid://lineordergame01"]
+
+[ext_resource type="Script" path="res://scripts/gameplay/line_order_game.gd" id="1_game"]
+
+[node name="LineOrderGame" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_game")
+
+[node name="VBox" type="VBoxContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 12
+
+[node name="StatusLabel" type="Label" parent="VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+text = "点木板装进凹槽"
+autowrap_mode = 3
+
+[node name="SlotsTitle" type="Label" parent="VBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 16
+text = "诗句凹槽（按顺序装）"
+
+[node name="SlotsBox" type="VBoxContainer" parent="VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="TrayTitle" type="Label" parent="VBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 16
+text = "木板托盘（已打乱）"
+
+[node name="TrayScroll" type="ScrollContainer" parent="VBox"]
+layout_mode = 2
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+
+[node name="TrayBox" type="VBoxContainer" parent="VBox/TrayScroll"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 8
+
+[node name="Actions" type="HBoxContainer" parent="VBox"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="CheckButton" type="Button" parent="VBox/Actions"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 52)
+layout_mode = 2
+size_flags_horizontal = 3
+text = "检查顺序"
+
+[node name="ShuffleButton" type="Button" parent="VBox/Actions"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 52)
+layout_mode = 2
+size_flags_horizontal = 3
+text = "重新打乱"
+
+[node name="Celebration" type="CPUParticles2D" parent="."]
+unique_name_in_owner = true
+position = Vector2(360, 220)
+emitting = false
+amount = 28
+lifetime = 1.2
+one_shot = true
+explosiveness = 0.85
+direction = Vector2(0, -1)
+spread = 60.0
+gravity = Vector2(0, 180)
+initial_velocity_min = 80.0
+initial_velocity_max = 160.0
+scale_amount_min = 3.0
+scale_amount_max = 6.0
+color = Color(0.77, 0.64, 0.42, 1)
