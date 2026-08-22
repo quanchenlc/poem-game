@@ -44,7 +44,7 @@ func _draw() -> void:
 	var dir := 1.0 if facing_right else -1.0
 
 	# 地面影子
-	draw_ellipse(Vector2(cx, size.y * 0.88), Vector2(34, 8), Color(0, 0, 0, 0.12))
+	_draw_custom_ellipse(Vector2(cx, size.y * 0.88), Vector2(34, 8), Color(0, 0, 0, 0.12))
 
 	# 腿
 	draw_line(Vector2(cx - 10, cy + 10), Vector2(cx - 14, cy + 48), Palette.INK, 5.0)
@@ -93,7 +93,7 @@ func _draw() -> void:
 			draw_polyline(pts, c, 6.0, true)
 
 
-func draw_ellipse(center: Vector2, radii: Vector2, color: Color) -> void:
+func _draw_custom_ellipse(center: Vector2, radii: Vector2, color: Color) -> void:
 	var pts := PackedVector2Array()
 	for i in 16:
 		var a := TAU * float(i) / 16.0
