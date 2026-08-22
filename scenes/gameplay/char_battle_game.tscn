@@ -24,16 +24,33 @@ theme_override_constants/separation = 10
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_font_sizes/font_size = 18
-text = "猜字出剑"
+text = "猜字开打"
 autowrap_mode = 3
 
 [node name="Stage" type="Control" parent="VBox"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 170)
+custom_minimum_size = Vector2(0, 200)
 layout_mode = 2
 size_flags_vertical = 3
 
+[node name="ShoutLabel" type="Label" parent="VBox/Stage"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -80.0
+offset_top = 4.0
+offset_right = 80.0
+offset_bottom = 36.0
+grow_horizontal = 2
+theme_override_colors/font_color = Color(0.721569, 0.419608, 0.235294, 1)
+theme_override_font_sizes/font_size = 26
+text = ""
+horizontal_alignment = 1
+
 [node name="EnemyPanel" type="PanelContainer" parent="VBox/Stage"]
+visible = false
 layout_mode = 1
 anchors_preset = 6
 anchor_left = 1.0
@@ -54,7 +71,7 @@ theme_override_constants/separation = 4
 [node name="EnemyCaption" type="Label" parent="VBox/Stage/EnemyPanel/EnemyVBox"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 14
-text = "当面一字"
+text = "字形怪"
 horizontal_alignment = 1
 
 [node name="EnemyLabel" type="Label" parent="VBox/Stage/EnemyPanel/EnemyVBox"]
@@ -68,7 +85,7 @@ vertical_alignment = 1
 [node name="PoemTitle" type="Label" parent="VBox"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 16
-text = "诗句（□ 待侠客收下）"
+text = "诗句（□ = 还没被金凯打倒的字形怪）"
 
 [node name="PoemBox" type="VBoxContainer" parent="VBox"]
 unique_name_in_owner = true
@@ -78,7 +95,7 @@ theme_override_constants/separation = 6
 [node name="ChoiceTitle" type="Label" parent="VBox"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 16
-text = "选正确的下一个字"
+text = "选字！让金凯徒手干翻它对的字形怪"
 
 [node name="ChoicesBox" type="HFlowContainer" parent="VBox"]
 unique_name_in_owner = true
@@ -90,7 +107,7 @@ theme_override_constants/v_separation = 10
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 48)
 layout_mode = 2
-text = "重新开打"
+text = "金凯再战"
 
 [node name="Celebration" type="CPUParticles2D" parent="."]
 unique_name_in_owner = true

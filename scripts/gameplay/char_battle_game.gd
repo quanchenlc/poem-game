@@ -1,10 +1,11 @@
 extends Control
-## 侠客逐字击破：按顺序猜字，猜对则侠客出剑收下该字，拼完整首诗。
+## 金凯狂揍字形怪：猜对一字，金凯徒手抓住并打倒它，填进诗句。
 
 signal solved(poem_id: String)
 signal restarted
 
-const SwordsmanScript = preload("res://scripts/gameplay/swordsman_actor.gd")
+const JinkaiScript = preload("res://scripts/gameplay/jinkai_actor.gd")
+const WordEnemyScript = preload("res://scripts/gameplay/word_enemy.gd")
 
 @onready var status_label: Label = %StatusLabel
 @onready var poem_box: VBoxContainer = %PoemBox
@@ -13,43 +14,38 @@ const SwordsmanScript = preload("res://scripts/gameplay/swordsman_actor.gd")
 @onready var enemy_label: Label = %EnemyLabel
 @onready var restart_button: Button = %RestartButton
 @onready var celebration: CPUParticles2D = %Celebration
+@onready var shout_label: Label = %ShoutLabel
 
 var poem_id: String = ""
-## 每个元素: { "ch": String, "punct": bool, "revealed": bool }
 var _tokens: Array[Dictionary] = []
-var _char_indices: Array[int] = []  # 需要猜的字在 _tokens 中的下标
-var _cursor: int = 0  # 在 _char_indices 中的进度
+var _char_indices: Array[int] = []
+var _cursor: int = 0
 var _busy: bool = false
-var _swordsman: Control
+var _jinkai: Control
+var _word_enemy: Control
 var _token_labels: Array[Label] = []
 var _all_chars: PackedStringArray = PackedStringArray()
+const CRIES := ["喝！", "接招！", "看拳！", "收！", "再来！", "疯了！"]
 
 
 func _ready() -> void:
 	restart_button.pressed.connect(_on_restart_pressed)
 	celebration.emitting = false
+	shout_label.text = ""
 	_style_restart()
-	_style_enemy_panel()
+	_hide_old_enemy_panel()
 	resized.connect(_reposition_fx)
 	_reposition_fx()
-	_spawn_swordsman()
+	_spawn_fighters()
 	if not poem_id.is_empty() or not GameState.current_poem_id.is_empty():
 		var id := poem_id if not poem_id.is_empty() else GameState.current_poem_id
 		setup_from_poem_id(id)
 
 
-func _style_enemy_panel() -> void:
-	var panel: PanelContainer = stage.get_node("EnemyPanel")
-	var style := StyleBoxFlat.new()
-	style.bg_color = Palette.PANEL
-	style.border_color = Palette.WARN
-	style.set_border_width_all(2)
-	style.set_corner_radius_all(10)
-	style.content_margin_left = 10
-	style.content_margin_top = 8
-	style.content_margin_right = 10
-	style.content_margin_bottom = 8
-	panel.add_theme_stylebox_override("panel", style)
+func _hide_old_enemy_panel() -> void:
+	var panel := stage.get_node_or_null("EnemyPanel")
+	if panel:
+		panel.visible = false
 
 
 func _style_restart() -> void:
@@ -64,18 +60,29 @@ func _style_restart() -> void:
 	restart_button.add_theme_stylebox_override("hover", hover)
 	restart_button.add_theme_stylebox_override("pressed", hover)
 	restart_button.add_theme_color_override("font_color", Palette.INK)
+	restart_button.text = "金凯再战"
 
 
-func _spawn_swordsman() -> void:
-	_swordsman = SwordsmanScript.new()
-	_swordsman.name = "Swordsman"
-	_swordsman.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
-	_swordsman.offset_left = 8
-	_swordsman.offset_top = -170
-	_swordsman.offset_right = 128
-	_swordsman.offset_bottom = -10
-	stage.add_child(_swordsman)
-	_swordsman.slash_finished.connect(_on_slash_finished)
+func _spawn_fighters() -> void:
+	_jinkai = JinkaiScript.new()
+	_jinkai.name = "Jinkai"
+	_jinkai.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
+	_jinkai.offset_left = 4
+	_jinkai.offset_top = -190
+	_jinkai.offset_right = 150
+	_jinkai.offset_bottom = -4
+	stage.add_child(_jinkai)
+	_jinkai.attack_finished.connect(_on_jinkai_attack_finished)
+
+	_word_enemy = WordEnemyScript.new()
+	_word_enemy.name = "WordEnemy"
+	_word_enemy.set_anchors_preset(Control.PRESET_CENTER_RIGHT)
+	_word_enemy.offset_left = -150
+	_word_enemy.offset_top = -70
+	_word_enemy.offset_right = -20
+	_word_enemy.offset_bottom = 60
+	stage.add_child(_word_enemy)
+	_word_enemy.defeated.connect(_on_word_defeated)
 
 
 func _reposition_fx() -> void:
@@ -85,8 +92,7 @@ func _reposition_fx() -> void:
 func setup_from_poem_id(id: String) -> void:
 	poem_id = id
 	var poem := PoemRepository.get_poem(id)
-	var lines: Array = poem.get("lines", [])
-	_build_tokens(lines)
+	_build_tokens(poem.get("lines", []))
 	_rebuild_ui()
 
 
@@ -103,7 +109,6 @@ func _build_tokens(lines: Array) -> void:
 			if not punct:
 				_char_indices.append(_tokens.size() - 1)
 				_all_chars.append(ch)
-		# 行末换行标记（仅 UI）
 		_tokens.append({"ch": "\n", "punct": true, "revealed": true, "break": true})
 
 
@@ -116,16 +121,16 @@ func _rebuild_ui() -> void:
 	_busy = false
 	_cursor = 0
 	celebration.emitting = false
+	shout_label.text = ""
 	_clear(poem_box)
 	_clear(choices_box)
 	_token_labels.clear()
 
 	if _char_indices.is_empty():
-		status_label.text = "这首诗没有可猜的字。"
-		enemy_label.text = ""
+		status_label.text = "这首诗没有可打的字形怪。"
 		return
 
-	status_label.text = "猜下一个字，侠客会一剑把它收下。"
+	status_label.text = "金凯上场！猜对字，他就徒手抓住字形怪狂揍。"
 	status_label.add_theme_color_override("font_color", Palette.INK_SOFT)
 
 	var line_row: HFlowContainer = null
@@ -144,9 +149,7 @@ func _rebuild_ui() -> void:
 		lab.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 		lab.add_theme_font_size_override("font_size", 26)
 		lab.add_theme_color_override("font_color", Palette.INK)
-		if bool(token["punct"]):
-			lab.text = String(token["ch"])
-		elif bool(token["revealed"]):
+		if bool(token["punct"]) or bool(token["revealed"]):
 			lab.text = String(token["ch"])
 		else:
 			lab.text = "□"
@@ -173,12 +176,16 @@ func _target_char() -> String:
 
 func _refresh_enemy() -> void:
 	var ch := _target_char()
-	if ch.is_empty():
-		enemy_label.text = "胜"
-		enemy_label.add_theme_color_override("font_color", Palette.SUCCESS)
+	if _word_enemy == null:
 		return
-	enemy_label.text = ch
-	enemy_label.add_theme_color_override("font_color", Palette.WARN)
+	if ch.is_empty():
+		_word_enemy.visible = false
+		return
+	_word_enemy.visible = true
+	_word_enemy.modulate = Color.WHITE
+	_word_enemy.rotation = 0.0
+	if _word_enemy.has_method("set_glyph"):
+		_word_enemy.set_glyph(ch)
 
 
 func _rebuild_choices() -> void:
@@ -197,7 +204,6 @@ func _rebuild_choices() -> void:
 		if options.size() >= 4:
 			break
 		options.append(c)
-	# 不够则补常见字
 	const EXTRA := ["月", "风", "花", "山", "水", "春", "夜", "人"]
 	for c in EXTRA:
 		if options.size() >= 4:
@@ -239,48 +245,54 @@ func _on_choice_pressed(ch: String) -> void:
 	if ch == target:
 		_busy = true
 		_set_choices_disabled(true)
-		status_label.text = "好剑！收下「%s」" % ch
+		shout_label.text = CRIES[randi() % CRIES.size()]
+		status_label.text = "金凯抓住「%s」怪，开打！" % ch
 		status_label.add_theme_color_override("font_color", Palette.SUCCESS)
-		if _swordsman and _swordsman.has_method("play_slash"):
-			_swordsman.play_slash()
+		if _jinkai and _jinkai.has_method("play_grab_punch"):
+			_jinkai.play_grab_punch()
 		else:
-			_on_slash_finished()
+			_on_jinkai_attack_finished()
 	else:
-		status_label.text = "偏了，再猜这个字。"
+		status_label.text = "字形怪在笑：不是这个字！"
 		status_label.add_theme_color_override("font_color", Palette.WARN)
-		var tween := create_tween()
-		var base := enemy_label.position.x
-		tween.tween_property(enemy_label, "position:x", base + 6.0, 0.04)
-		tween.tween_property(enemy_label, "position:x", base - 6.0, 0.04)
-		tween.tween_property(enemy_label, "position:x", base, 0.04)
+		shout_label.text = "……"
+		if _word_enemy and _word_enemy.has_method("play_taunt"):
+			_word_enemy.play_taunt()
 
 
-func _on_slash_finished() -> void:
+func _on_jinkai_attack_finished() -> void:
+	# 拳打完 → 字形怪受击倒下
+	if _word_enemy and _word_enemy.has_method("play_hit_then_defeat"):
+		_word_enemy.play_hit_then_defeat()
+	else:
+		_on_word_defeated()
+
+
+func _on_word_defeated() -> void:
 	var ti := _current_token_index()
 	if ti < 0:
 		_busy = false
 		return
 	_tokens[ti]["revealed"] = true
-	# 同步 label：_token_labels 与非 break tokens 一一对应
 	var label_i := _token_to_label_index(ti)
 	if label_i >= 0 and label_i < _token_labels.size():
 		_token_labels[label_i].text = String(_tokens[ti]["ch"])
 		_token_labels[label_i].add_theme_color_override("font_color", Palette.INK)
-		# 击中缩放
 		var lab := _token_labels[label_i]
 		lab.pivot_offset = lab.size * 0.5
 		var tw := create_tween()
-		tw.tween_property(lab, "scale", Vector2(1.25, 1.25), 0.08)
+		tw.tween_property(lab, "scale", Vector2(1.3, 1.3), 0.08)
 		tw.tween_property(lab, "scale", Vector2.ONE, 0.12)
 
 	_cursor += 1
+	shout_label.text = ""
 	if _cursor >= _char_indices.size():
 		_on_win()
 	else:
 		_busy = false
 		_refresh_enemy()
 		_rebuild_choices()
-		status_label.text = "下一个！继续猜字出剑。"
+		status_label.text = "打倒一个！下一个字形怪出来了——"
 		status_label.add_theme_color_override("font_color", Palette.INK_SOFT)
 
 
@@ -299,10 +311,12 @@ func _on_win() -> void:
 	_busy = true
 	_set_choices_disabled(true)
 	_clear(choices_box)
-	enemy_label.text = "胜"
-	enemy_label.add_theme_color_override("font_color", Palette.SUCCESS)
-	status_label.text = "全胜！侠客把这首诗的字都收下了。"
+	if _word_enemy:
+		_word_enemy.visible = false
+	shout_label.text = "疯赢！"
+	status_label.text = "全胜！金凯把这首诗的字形怪全干翻了。"
 	status_label.add_theme_color_override("font_color", Palette.SUCCESS)
+	celebration.amount = 40
 	celebration.restart()
 	celebration.emitting = true
 	GameState.mark_completed(poem_id, true)

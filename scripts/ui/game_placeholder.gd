@@ -17,7 +17,7 @@ var _game: Control
 
 func _ready() -> void:
 	reveal_label.visible = false
-	header_title.text = "侠客收字"
+	header_title.text = "金凯打字"
 	_style_wood_button(back_button)
 	_show_header()
 	_mount_game()
@@ -49,10 +49,10 @@ func _show_header() -> void:
 	title_label.text = String(poem.get("title", ""))
 	meta_label.text = "%s · %s" % [String(poem.get("dynasty", "")), String(poem.get("author", ""))]
 	if GameState.is_completed(poem_id):
-		hint_label.text = "已通关：可再陪侠客收一遍字。"
+		hint_label.text = "已通关：可再看金凯狂揍字形怪。"
 		_show_reveal(poem)
 	else:
-		hint_label.text = "逐字猜诗：猜对一字，侠客出剑收下它。"
+		hint_label.text = "猜对字 → 金凯徒手抓住字形怪痛打，字就归你。"
 
 
 func _mount_game() -> void:
@@ -71,13 +71,13 @@ func _mount_game() -> void:
 
 func _on_solved(_poem_id: String) -> void:
 	var poem := PoemRepository.get_poem(GameState.current_poem_id)
-	hint_label.text = "全胜！先贤的诗句已被侠客一字字收下。"
+	hint_label.text = "全胜！金凯把字形怪全干翻，诗句齐了。"
 	_show_reveal(poem)
 
 
 func _on_restarted() -> void:
 	reveal_label.visible = false
-	hint_label.text = "重新开打：再按顺序猜字出剑。"
+	hint_label.text = "再战！字形怪又蹦出来了。"
 
 
 func _show_reveal(poem: Dictionary) -> void:

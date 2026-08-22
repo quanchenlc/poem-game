@@ -51,7 +51,7 @@ horizontal_alignment = 1
 layout_mode = 2
 theme_override_colors/font_color = Color(0.352941, 0.419608, 0.4, 1)
 theme_override_font_sizes/font_size = 20
-text = "侠客收字 · 陪孩子读先贤的诗"
+text = "金凯打字 · 徒手干翻字形怪"
 horizontal_alignment = 1
 
 [node name="Spacer" type="Control" parent="Margin/VBox"]
@@ -117,12 +117,13 @@ horizontal_alignment = 1
 [node name="AboutBody" type="Label" parent="AboutPanel/AboutMargin/AboutVBox"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 18
-text = "古诗启蒙：武侠闯关读诗。
-诗句藏成一个个字，孩子猜对后，
-小侠客出剑把字收下，直到拼完整首。
+text = "古诗启蒙：金凯闯关。
+每个字都是乱蹦的字形怪，
+孩子猜对后，金凯徒手抓住狂揍，
+直到整首诗的字都被打倒。
 
 界面用浅蓝天空、土黄木板与程序松树，
-侠客也是程序绘制，无需手绘贴图。
+金凯和字形怪都是程序画的，无需手绘。
 
 支持 H5（GitHub Pages）预览，
 并预留微信小游戏导出通路。"
