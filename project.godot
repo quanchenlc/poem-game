@@ -7,7 +7,7 @@ config_version=5
 
 config/name="古诗启蒙"
 config/description="帮助孩子学习古诗的启蒙小游戏框架"
-config/version="0.2.0"
+config/version="0.2.1"
 run/main_scene="res://scenes/boot.tscn"
 config/features=PackedStringArray("4.6", "Mobile")
 config/icon="res://icon.svg"
@@ -28,8 +28,13 @@ window/stretch/mode="canvas_items"
 window/stretch/aspect="expand"
 window/handheld/orientation=1
 
+[gui]
+
+theme/custom="res://themes/app_theme.tres"
+
 [rendering]
 
 renderer/rendering_method="gl_compatibility"
 renderer/rendering_method.mobile="gl_compatibility"
 textures/vram_compression/import_etc2_astc=true
+environment/defaults/default_clear_color=Color(0.721569, 0.85098, 0.909804, 1)
