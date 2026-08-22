@@ -1,7 +1,7 @@
 extends Control
-## 拼诗页：标题作者 + 木板排序玩法（不提前展示全文）。
+## 拼诗页：标题作者 + 侠客逐字击破玩法。
 
-const LINE_ORDER_SCENE := preload("res://scenes/gameplay/line_order_game.tscn")
+const CHAR_BATTLE_SCENE := preload("res://scenes/gameplay/char_battle_game.tscn")
 const POEM_LIST := "res://scenes/poem_list.tscn"
 
 @onready var title_label: Label = %TitleLabel
@@ -10,12 +10,14 @@ const POEM_LIST := "res://scenes/poem_list.tscn"
 @onready var reveal_label: Label = %RevealLabel
 @onready var gameplay_root: Control = %GameplayRoot
 @onready var back_button: Button = $Margin/VBox/Header/BackButton
+@onready var header_title: Label = $Margin/VBox/Header/HeaderTitle
 
 var _game: Control
 
 
 func _ready() -> void:
 	reveal_label.visible = false
+	header_title.text = "侠客收字"
 	_style_wood_button(back_button)
 	_show_header()
 	_mount_game()
@@ -47,10 +49,10 @@ func _show_header() -> void:
 	title_label.text = String(poem.get("title", ""))
 	meta_label.text = "%s · %s" % [String(poem.get("dynasty", "")), String(poem.get("author", ""))]
 	if GameState.is_completed(poem_id):
-		hint_label.text = "已拼过：可再练一次，或欣赏完整诗句。"
+		hint_label.text = "已通关：可再陪侠客收一遍字。"
 		_show_reveal(poem)
 	else:
-		hint_label.text = "把打乱的木板诗句，按正确顺序装进凹槽。"
+		hint_label.text = "逐字猜诗：猜对一字，侠客出剑收下它。"
 
 
 func _mount_game() -> void:
@@ -58,24 +60,24 @@ func _mount_game() -> void:
 		child.queue_free()
 	if GameState.current_poem_id.is_empty():
 		return
-	_game = LINE_ORDER_SCENE.instantiate()
+	_game = CHAR_BATTLE_SCENE.instantiate()
 	_game.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	gameplay_root.add_child(_game)
 	if _game.has_signal("solved"):
 		_game.solved.connect(_on_solved)
-	if _game.has_signal("reshuffled"):
-		_game.reshuffled.connect(_on_reshuffled)
+	if _game.has_signal("restarted"):
+		_game.restarted.connect(_on_restarted)
 
 
 func _on_solved(_poem_id: String) -> void:
 	var poem := PoemRepository.get_poem(GameState.current_poem_id)
-	hint_label.text = "真棒！先贤的诗句已按顺序装好。"
+	hint_label.text = "全胜！先贤的诗句已被侠客一字字收下。"
 	_show_reveal(poem)
 
 
-func _on_reshuffled() -> void:
+func _on_restarted() -> void:
 	reveal_label.visible = false
-	hint_label.text = "重新打乱了，再按正确顺序装一次。"
+	hint_label.text = "重新开打：再按顺序猜字出剑。"
 
 
 func _show_reveal(poem: Dictionary) -> void:
