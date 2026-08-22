@@ -32,35 +32,33 @@ func _draw() -> void:
 	# 松树排
 	var rng := RandomNumberGenerator.new()
 	rng.seed = seed_value
+	var denom: float = float(maxi(pine_count - 1, 1))
 	for i in pine_count:
-		var x := size.x * (0.08 + 0.84 * float(i) / max(pine_count - 1, 1))
+		var x: float = size.x * (0.08 + 0.84 * float(i) / denom)
 		x += rng.randf_range(-18.0, 18.0)
-		var scale := rng.randf_range(0.75, 1.15)
-		_draw_pine(Vector2(x, ground_y + 8.0), scale)
+		var pine_scale: float = rng.randf_range(0.75, 1.15)
+		_draw_pine(Vector2(x, ground_y + 8.0), pine_scale)
 
 
-func _draw_pine(base: Vector2, scale: float) -> void:
-	var trunk_w := 10.0 * scale
-	var trunk_h := 28.0 * scale
+func _draw_pine(base: Vector2, pine_scale: float) -> void:
+	var trunk_w := 10.0 * pine_scale
+	var trunk_h := 28.0 * pine_scale
 	draw_rect(
 		Rect2(base.x - trunk_w * 0.5, base.y - trunk_h, trunk_w, trunk_h),
 		Palette.PINE_TRUNK
 	)
 
-	var layers := [
-		{"w": 78.0, "h": 46.0, "y": 86.0},
-		{"w": 62.0, "h": 40.0, "y": 58.0},
-		{"w": 44.0, "h": 34.0, "y": 34.0},
-	]
-	for layer in layers:
-		var w: float = layer["w"] * scale
-		var h: float = layer["h"] * scale
-		var top := base.y - layer["y"] * scale
+	var widths: Array[float] = [78.0, 62.0, 44.0]
+	var heights: Array[float] = [46.0, 40.0, 34.0]
+	var tops: Array[float] = [86.0, 58.0, 34.0]
+	for i in widths.size():
+		var w: float = widths[i] * pine_scale
+		var h: float = heights[i] * pine_scale
+		var top: float = base.y - tops[i] * pine_scale
 		var points := PackedVector2Array([
 			Vector2(base.x, top),
 			Vector2(base.x + w * 0.5, top + h),
 			Vector2(base.x - w * 0.5, top + h),
 		])
 		draw_colored_polygon(points, Palette.PINE)
-		# 暗边增加层次
 		draw_polyline(points + PackedVector2Array([points[0]]), Palette.PINE_DARK, 2.0, true)
